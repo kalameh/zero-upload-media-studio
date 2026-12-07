@@ -1,0 +1,2468 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استودیو رسانه آفلاین — Zero-Upload Media Studio</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEMES (Swiss-Editorial Studio Aesthetic)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #111214;
+      --bg-panel: #191b1f;
+      --bg-panel-elevated: #202329;
+      --bg-input: #14161a;
+      --border-subtle: #2a2d34;
+      --border-strong: #3a3f4a;
+      --text-primary: #f2f4f7;
+      --text-muted: #9aa0aa;
+      --text-dim: #6e7582;
+      --accent: #e86a2c;
+      --accent-hover: #f27a3e;
+      --accent-soft: rgba(232, 106, 44, 0.14);
+      --success: #2ea043;
+      --success-soft: rgba(46, 160, 67, 0.14);
+      --danger: #d94b4b;
+      --danger-soft: rgba(217, 75, 75, 0.14);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-fa: "Vazirmatn", "Vazir", "Tahoma", system-ui, -apple-system, sans-serif;
+      --font-en: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --transition: 150ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-canvas: #f4f5f7;
+      --bg-panel: #ffffff;
+      --bg-panel-elevated: #f8f9fb;
+      --bg-input: #f1f3f6;
+      --border-subtle: #dde1e8;
+      --border-strong: #c4cad4;
+      --text-primary: #14171c;
+      --text-muted: #5a6270;
+      --text-dim: #808999;
+      --accent: #d95a1e;
+      --accent-hover: #c24d15;
+      --accent-soft: rgba(217, 90, 30, 0.12);
+      --success: #1f883d;
+      --success-soft: rgba(31, 136, 61, 0.12);
+      --danger: #c93b3b;
+      --danger-soft: rgba(201, 59, 59, 0.12);
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+    }
+
+    /* ==========================================================================
+       BASE RESET & TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 15px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-fa);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    html[lang="en"] body {
+      font-family: var(--font-en);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* ==========================================================================
+       LAYOUT & TOP BAR
+       ========================================================================== */
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 20px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .brand-text p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background-color: var(--success-soft);
+      color: var(--success);
+      border: 1px solid rgba(46, 160, 67, 0.28);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .privacy-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--success);
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: border-color var(--transition), background-color var(--transition);
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background-color: var(--bg-panel-elevated);
+    }
+
+    /* ==========================================================================
+       NOTIFICATIONS / BANNERS
+       ========================================================================== */
+    .status-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-panel);
+    }
+
+    .status-banner.visible {
+      display: flex;
+    }
+
+    .status-banner.error {
+      background-color: var(--danger-soft);
+      border-color: rgba(217, 75, 75, 0.35);
+      color: var(--danger);
+    }
+
+    .status-banner.success {
+      background-color: var(--success-soft);
+      border-color: rgba(46, 160, 67, 0.35);
+      color: var(--success);
+    }
+
+    .status-banner.info {
+      background-color: var(--accent-soft);
+      border-color: rgba(232, 106, 44, 0.35);
+      color: var(--text-primary);
+    }
+
+    .banner-close {
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      line-height: 1;
+      opacity: 0.75;
+    }
+    .banner-close:hover { opacity: 1; }
+
+    /* ==========================================================================
+       DROPZONE (EMPTY STATE)
+       ========================================================================== */
+    .dropzone-panel {
+      background-color: var(--bg-panel);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 52px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      transition: border-color var(--transition), background-color var(--transition);
+    }
+
+    .dropzone-panel.drag-over {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .dropzone-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-panel-elevated);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+    }
+
+    .dropzone-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .dropzone-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      max-width: 480px;
+    }
+
+    .dropzone-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background-color var(--transition);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-panel-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: border-color var(--transition), background-color var(--transition);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background-color: var(--bg-input);
+    }
+
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      background-color: var(--danger-soft);
+      border: 1px solid rgba(217, 75, 75, 0.35);
+      color: var(--danger);
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .format-hint {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    /* ==========================================================================
+       STUDIO WORKSPACE
+       ========================================================================== */
+    .workspace {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .workspace.active {
+      display: flex;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Metadata Strip */
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .meta-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meta-label {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .meta-value {
+      font-size: 0.86rem;
+      font-weight: 600;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Video Player */
+    .video-stage {
+      position: relative;
+      width: 100%;
+      background-color: #090a0c;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 240px;
+      max-height: 460px;
+    }
+
+    .video-stage video {
+      width: 100%;
+      max-height: 460px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .transport-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .transport-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 38px;
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-panel-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+    }
+
+    .ctrl-btn.active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .timecode-readout {
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Interactive Dual-Handle Timeline (Always LTR for video editing ergonomics) */
+    .timeline-box {
+      margin-top: 16px;
+      padding: 14px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .timeline-track-wrap {
+      direction: ltr;
+      position: relative;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      user-select: none;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .timeline-rail {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      background-color: var(--bg-panel-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+    }
+
+    .timeline-selection {
+      position: absolute;
+      top: -1px;
+      bottom: -1px;
+      background-color: var(--accent-soft);
+      border-top: 2px solid var(--accent);
+      border-bottom: 2px solid var(--accent);
+      pointer-events: none;
+    }
+
+    .timeline-playhead {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      background-color: var(--text-primary);
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .timeline-handle {
+      position: absolute;
+      top: 50%;
+      width: 22px;
+      height: 32px;
+      transform: translate(-50%, -50%);
+      background-color: var(--accent);
+      border: 2px solid var(--bg-panel);
+      border-radius: 6px;
+      cursor: ew-resize;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .timeline-handle::after {
+      content: "";
+      width: 2px;
+      height: 12px;
+      background-color: rgba(255, 255, 255, 0.85);
+      border-radius: 1px;
+    }
+
+    .timeline-handle:hover,
+    .timeline-handle.dragging {
+      background-color: var(--accent-hover);
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    .trim-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .trim-inputs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .trim-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .trim-control-group label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .nudge-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      direction: ltr;
+    }
+
+    .nudge-btn {
+      min-width: 38px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-panel-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    .nudge-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .time-input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.86rem;
+      text-align: center;
+    }
+
+    .time-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       PROCESSING TABS & CONTROLS
+       ========================================================================== */
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 9px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+      transition: all var(--transition);
+    }
+
+    .tab-btn.active {
+      background-color: var(--bg-panel);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .select-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .select-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .range-input {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .helper-note {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    /* Progress Bar */
+    .progress-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-top: 6px;
+    }
+
+    .progress-box.active {
+      display: flex;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--bg-panel-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent);
+      transition: width 120ms linear;
+    }
+
+    /* Snapshot Preview */
+    .snapshot-preview-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .snapshot-preview-wrap.active {
+      display: flex;
+    }
+
+    .snapshot-preview-wrap img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+      background-color: #090a0c;
+    }
+
+    /* ==========================================================================
+       OUTPUT & COMPARISON PANEL
+       ========================================================================== */
+    .output-panel {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .output-panel.active {
+      display: flex;
+    }
+
+    .output-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 780px) {
+      .output-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .output-media-box {
+      background-color: #090a0c;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+    }
+
+    .output-media-box video,
+    .output-media-box img {
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+    }
+
+    .output-media-box audio {
+      width: 100%;
+    }
+
+    .comparison-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .size-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      padding: 12px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .stat-box .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-box .stat-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .saved-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--success-soft);
+      color: var(--success);
+      border: 1px solid rgba(46, 160, 67, 0.3);
+      font-size: 0.84rem;
+      font-weight: 700;
+      align-self: flex-start;
+    }
+
+    .saved-badge.larger {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(232, 106, 44, 0.3);
+    }
+
+    .output-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== TOP BAR ==================== -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 data-i18n="appTitle">استودیو رسانه آفلاین</h1>
+          <p data-i18n="appSubtitle">برش، فشرده‌سازی و استخراج صدا — ۱۰۰٪ داخل مرورگر</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="privacy-badge">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          <span data-i18n="privacyBadge">۱۰۰٪ آفلاین — هیچ فایلی آپلود نمی‌شود</span>
+        </div>
+        <button type="button" id="langToggle" class="icon-btn" title="Switch Language">
+          <span class="mono" id="langToggleLabel">EN</span>
+        </button>
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle Theme">
+          <span id="themeIcon" aria-hidden="true">☀</span>
+          <span data-i18n="themeLabel" id="themeText">روشن</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== STATUS BANNER ==================== -->
+    <div id="statusBanner" class="status-banner" role="alert">
+      <span id="statusBannerText"></span>
+      <button type="button" class="banner-close" id="bannerClose" aria-label="Close">×</button>
+    </div>
+
+    <!-- ==================== DROPZONE ==================== -->
+    <section id="dropzoneSection" class="dropzone-panel">
+      <div class="dropzone-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+      </div>
+      <h2 class="dropzone-title" data-i18n="dropTitle">فایل ویدیو را اینجا رها کنید یا انتخاب نمایید</h2>
+      <p class="dropzone-subtitle" data-i18n="dropSubtitle">
+        تمام پردازش‌ها به‌صورت مستقیم روی دستگاه شما انجام می‌شود. هیچ داده‌ای به سرور ارسال نمی‌گردد.
+      </p>
+      <div class="dropzone-actions">
+        <button type="button" id="selectFileBtn" class="btn-primary">
+          <span data-i18n="selectFileBtn">انتخاب فایل ویدیو</span>
+        </button>
+        <button type="button" id="loadSampleBtn" class="btn-secondary">
+          <span data-i18n="loadSampleBtn">بارگذاری ویدیوی نمونه</span>
+        </button>
+      </div>
+      <p class="format-hint">
+        <span data-i18n="supportedFormats">فرمت‌های پشتیبانی‌شده مرورگر:</span>
+        <span class="mono">MP4, WebM, MOV, MKV</span>
+      </p>
+      <input type="file" id="fileInput" class="sr-only" accept="video/*,.mkv,.mov,.webm,.mp4" />
+    </section>
+
+    <!-- ==================== STUDIO WORKSPACE ==================== -->
+    <main id="workspace" class="workspace">
+      <!-- Metadata Bar -->
+      <div class="meta-strip">
+        <div class="meta-items">
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="metaFile">نام فایل</span>
+            <span class="meta-value mono" id="metaName">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="metaSize">حجم اصلی</span>
+            <span class="meta-value mono" id="metaSize">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="metaDuration">مدت زمان</span>
+            <span class="meta-value mono" id="metaDuration">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="metaResolution">رزولوشن</span>
+            <span class="meta-value mono" id="metaResolution">—</span>
+          </div>
+        </div>
+        <button type="button" id="changeFileBtn" class="icon-btn">
+          <span data-i18n="changeFileBtn">تغییر فایل</span>
+        </button>
+      </div>
+
+      <!-- Main 2-Column Grid -->
+      <div class="workspace-grid">
+        <!-- LEFT/PRIMARY: Video Preview & Interactive Timeline -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title" data-i18n="previewTitle">پیش‌نمایش و انتخاب بازه برش</h2>
+            <span class="timecode-readout mono" id="currentTimecode">00:00.00</span>
+          </div>
+
+          <div class="video-stage">
+            <video id="videoPlayer" playsinline preload="auto" crossorigin="anonymous"></video>
+          </div>
+
+          <!-- Transport Controls -->
+          <div class="transport-bar">
+            <div class="transport-controls">
+              <button type="button" id="playPauseBtn" class="btn-primary" style="min-height: 38px; padding: 0 14px;">
+                <span id="playPauseIcon">▶</span>
+                <span id="playPauseText" data-i18n="play">پخش</span>
+              </button>
+              <button type="button" id="jumpStartBtn" class="ctrl-btn" data-i18n="jumpStart">ابتدای برش</button>
+              <button type="button" id="jumpEndBtn" class="ctrl-btn" data-i18n="jumpEnd">انتهای برش</button>
+              <button type="button" id="loopToggleBtn" class="ctrl-btn active" data-i18n="loopRegion">تکرار بازه</button>
+            </div>
+          </div>
+
+          <!-- Interactive Dual-Handle Timeline -->
+          <div class="timeline-box">
+            <div class="timeline-header">
+              <span data-i18n="trimRangeLabel">بازه انتخاب‌شده برای خروجی</span>
+              <span>
+                <span data-i18n="clipDurationLabel">مدت کلیپ:</span>
+                <strong class="mono" id="clipDurationReadout">00:00.00</strong>
+              </span>
+            </div>
+
+            <div class="timeline-track-wrap" id="timelineTrack">
+              <div class="timeline-rail">
+                <div class="timeline-selection" id="timelineSelection"></div>
+              </div>
+              <div class="timeline-playhead" id="timelinePlayhead"></div>
+              <div class="timeline-handle" id="handleStart" role="slider" tabindex="0" aria-label="Trim Start"></div>
+              <div class="timeline-handle" id="handleEnd" role="slider" tabindex="0" aria-label="Trim End"></div>
+            </div>
+
+            <div class="trim-inputs">
+              <div class="trim-control-group">
+                <label for="startInput" data-i18n="startTimeLabel">زمان شروع (ثانیه)</label>
+                <div class="nudge-row">
+                  <button type="button" class="nudge-btn" data-target="start" data-delta="-0.1">-0.1</button>
+                  <input type="number" id="startInput" class="time-input" step="0.1" min="0" value="0" />
+                  <button type="button" class="nudge-btn" data-target="start" data-delta="0.1">+0.1</button>
+                </div>
+              </div>
+              <div class="trim-control-group">
+                <label for="endInput" data-i18n="endTimeLabel">زمان پایان (ثانیه)</label>
+                <div class="nudge-row">
+                  <button type="button" class="nudge-btn" data-target="end" data-delta="-0.1">-0.1</button>
+                  <input type="number" id="endInput" class="time-input" step="0.1" min="0" value="0" />
+                  <button type="button" class="nudge-btn" data-target="end" data-delta="0.1">+0.1</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT/SECONDARY: Processing Controls -->
+        <section class="panel">
+          <div class="tabs-nav" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="trim" role="tab" aria-selected="true" data-i18n="tabTrim">برش و فشرده‌سازی</button>
+            <button type="button" class="tab-btn" data-tab="audio" role="tab" aria-selected="false" data-i18n="tabAudio">استخراج صدا</button>
+            <button type="button" class="tab-btn" data-tab="frame" role="tab" aria-selected="false" data-i18n="tabFrame">ذخیره فریم</button>
+          </div>
+
+          <!-- TAB 1: TRIM & COMPRESS -->
+          <div id="tab-trim" class="tab-pane active" role="tabpanel">
+            <div class="field-row-2">
+              <div class="field">
+                <label for="resSelect" data-i18n="resolutionLabel">رزولوشن خروجی</label>
+                <select id="resSelect" class="select-input">
+                  <option value="original" data-i18n="resOriginal">اصلی (بدون تغییر)</option>
+                  <option value="1080">1080p (Full HD)</option>
+                  <option value="720">720p (HD)</option>
+                  <option value="480">480p (SD)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fpsSelect" data-i18n="fpsLabel">نرخ فریم (FPS)</label>
+                <select id="fpsSelect" class="select-input mono">
+                  <option value="30" selected>30 fps</option>
+                  <option value="24">24 fps</option>
+                  <option value="60">60 fps</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="bitrateSelect" data-i18n="bitrateLabel">کیفیت و بیت‌ریت</label>
+              <select id="bitrateSelect" class="select-input">
+                <option value="5000000" data-i18n="brHigh">بالا — 5 Mbps</option>
+                <option value="2500000" selected data-i18n="brMedium">متوسط — 2.5 Mbps</option>
+                <option value="1000000" data-i18n="brCompact">فشرده — 1 Mbps</option>
+                <option value="500000" data-i18n="brUltraLow">بسیار سبک — 500 kbps</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="formatSelect" data-i18n="formatLabel">فرمت خروجی (پشتیبانی‌شده در مرورگر)</label>
+              <select id="formatSelect" class="select-input mono"></select>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="muteAudioCheck" />
+              <span data-i18n="muteAudioLabel">حذف صدا (خروجی بی‌صدا)</span>
+            </label>
+
+            <p class="helper-note" data-i18n="trimHelperNote">
+              ویدیو به‌صورت هم‌زمان (Real-Time) روی بوم داخلی رندر و ضبط می‌شود. لطفاً تا پایان پردازش این تب را نبندید.
+            </p>
+
+            <button type="button" id="startTrimBtn" class="btn-primary" style="width: 100%;">
+              <span data-i18n="startTrimBtn">شروع برش و فشرده‌سازی</span>
+            </button>
+
+            <div id="trimProgressBox" class="progress-box">
+              <div class="progress-top">
+                <span data-i18n="processingLabel">در حال پردازش...</span>
+                <span class="mono" id="trimProgressText">0% • 00:00</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="trimProgressFill"></div>
+              </div>
+              <button type="button" id="cancelTrimBtn" class="btn-danger" style="width: 100%; min-height: 36px;">
+                <span data-i18n="cancelBtn">لغو پردازش</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 2: EXTRACT AUDIO (WAV) -->
+          <div id="tab-audio" class="tab-pane" role="tabpanel">
+            <div class="field-row-2">
+              <div class="field">
+                <label for="audioChannels" data-i18n="channelsLabel">کانال صدا</label>
+                <select id="audioChannels" class="select-input">
+                  <option value="2" selected data-i18n="stereoOpt">استریو (Stereo)</option>
+                  <option value="1" data-i18n="monoOpt">مونو (Mono)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="audioSampleRate" data-i18n="sampleRateLabel">نرخ نمونه‌برداری</label>
+                <select id="audioSampleRate" class="select-input mono">
+                  <option value="44100" selected>44.1 kHz</option>
+                  <option value="22050">22.05 kHz</option>
+                </select>
+              </div>
+            </div>
+
+            <p class="helper-note" data-i18n="audioHelperNote">
+              صدای دقیق بازه انتخاب‌شده (شروع تا پایان) با فرمت بدون افت کیفیت 16-bit PCM WAV و به‌صورت آنی (سریع‌تر از زمان واقعی) استخراج می‌شود.
+            </p>
+
+            <button type="button" id="extractAudioBtn" class="btn-primary" style="width: 100%;">
+              <span data-i18n="extractAudioBtn">استخراج فایل صوتی WAV</span>
+            </button>
+          </div>
+
+          <!-- TAB 3: FRAME SNAPSHOT -->
+          <div id="tab-frame" class="tab-pane" role="tabpanel">
+            <div class="field">
+              <label for="frameFormat" data-i18n="imgFormatLabel">فرمت تصویر</label>
+              <select id="frameFormat" class="select-input mono">
+                <option value="image/png">PNG (Lossless)</option>
+                <option value="image/jpeg">JPEG</option>
+                <option value="image/webp">WebP</option>
+              </select>
+            </div>
+
+            <div class="field" id="frameQualityWrap" style="display: none;">
+              <label for="frameQuality">
+                <span data-i18n="imgQualityLabel">کیفیت تصویر</span>
+                <span class="mono" id="frameQualityVal">92%</span>
+              </label>
+              <input type="range" id="frameQuality" class="range-input" min="40" max="100" value="92" />
+            </div>
+
+            <p class="helper-note" data-i18n="frameHelperNote">
+              فریم دقیق لحظه فعلی ویدیو با رزولوشن اصلی ذخیره می‌شود.
+            </p>
+
+            <button type="button" id="captureFrameBtn" class="btn-primary" style="width: 100%;">
+              <span data-i18n="captureFrameBtn">ذخیره فریم فعلی</span>
+            </button>
+
+            <div id="snapshotPreviewWrap" class="snapshot-preview-wrap">
+              <img id="snapshotPreviewImg" alt="Captured Frame" />
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem;">
+                <span class="mono" id="snapshotMeta">—</span>
+                <a id="snapshotDownloadLink" class="btn-secondary" style="min-height: 34px; padding: 0 12px; text-decoration: none;" download>
+                  <span data-i18n="downloadBtn">دانلود</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== OUTPUT & COMPARISON PANEL ==================== -->
+      <section id="outputPanel" class="panel output-panel">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="outputTitle">خروجی آماده دانلود</h2>
+          <span class="mono" id="outputFileName" style="font-size: 0.82rem; color: var(--text-muted);">—</span>
+        </div>
+
+        <div class="output-grid">
+          <div class="output-media-box" id="outputMediaContainer"></div>
+
+          <div class="comparison-card">
+            <div class="size-compare">
+              <div class="stat-box">
+                <div class="stat-label" data-i18n="beforeSizeLabel">حجم فایل اصلی</div>
+                <div class="stat-val mono" id="compareBefore">—</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label" data-i18n="afterSizeLabel">حجم خروجی</div>
+                <div class="stat-val mono" id="compareAfter">—</div>
+              </div>
+            </div>
+
+            <div id="savedBadge" class="saved-badge">—</div>
+
+            <div class="output-actions">
+              <a id="downloadOutputBtn" class="btn-primary" style="text-decoration: none;" download>
+                <span data-i18n="downloadOutputBtn">دانلود فایل خروجی</span>
+              </a>
+              <button type="button" id="resetStudioBtn" class="btn-secondary">
+                <span data-i18n="resetBtn">پردازش مجدد / فایل جدید</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ========================================================================
+         1. INTERNATIONALIZATION (FA / RTL & EN / LTR)
+         ======================================================================== */
+      const I18N = {
+        fa: {
+          appTitle: "استودیو رسانه آفلاین",
+          appSubtitle: "برش، فشرده‌سازی و استخراج صدا — ۱۰۰٪ داخل مرورگر",
+          privacyBadge: "۱۰۰٪ آفلاین — هیچ فایلی آپلود نمی‌شود",
+          themeLight: "روشن",
+          themeDark: "تاریک",
+          dropTitle: "فایل ویدیو را اینجا رها کنید یا انتخاب نمایید",
+          dropSubtitle: "تمام پردازش‌ها به‌صورت مستقیم روی دستگاه شما انجام می‌شود. هیچ داده‌ای به سرور ارسال نمی‌گردد.",
+          selectFileBtn: "انتخاب فایل ویدیو",
+          loadSampleBtn: "بارگذاری ویدیوی نمونه",
+          generatingSample: "در حال ساخت ویدیوی نمونه (۶ ثانیه)...",
+          supportedFormats: "فرمت‌های پشتیبانی‌شده مرورگر:",
+          metaFile: "نام فایل",
+          metaSize: "حجم اصلی",
+          metaDuration: "مدت زمان",
+          metaResolution: "رزولوشن",
+          changeFileBtn: "تغییر فایل",
+          previewTitle: "پیش‌نمایش و انتخاب بازه برش",
+          play: "پخش",
+          pause: "توقف",
+          jumpStart: "ابتدای برش",
+          jumpEnd: "انتهای برش",
+          loopRegion: "تکرار بازه",
+          trimRangeLabel: "بازه انتخاب‌شده برای خروجی",
+          clipDurationLabel: "مدت کلیپ:",
+          startTimeLabel: "زمان شروع (ثانیه)",
+          endTimeLabel: "زمان پایان (ثانیه)",
+          tabTrim: "برش و فشرده‌سازی",
+          tabAudio: "استخراج صدا",
+          tabFrame: "ذخیره فریم",
+          resolutionLabel: "رزولوشن خروجی",
+          resOriginal: "اصلی (بدون تغییر)",
+          fpsLabel: "نرخ فریم (FPS)",
+          bitrateLabel: "کیفیت و بیت‌ریت",
+          brHigh: "بالا — 5 Mbps",
+          brMedium: "متوسط — 2.5 Mbps",
+          brCompact: "فشرده — 1 Mbps",
+          brUltraLow: "بسیار سبک — 500 kbps",
+          formatLabel: "فرمت خروجی (پشتیبانی‌شده در مرورگر)",
+          muteAudioLabel: "حذف صدا (خروجی بی‌صدا)",
+          trimHelperNote: "ویدیو به‌صورت هم‌زمان (Real-Time) روی بوم داخلی رندر و ضبط می‌شود. لطفاً تا پایان پردازش این تب را نبندید.",
+          startTrimBtn: "شروع برش و فشرده‌سازی",
+          processingLabel: "در حال پردازش...",
+          cancelBtn: "لغو پردازش",
+          channelsLabel: "کانال صدا",
+          stereoOpt: "استریو (Stereo)",
+          monoOpt: "مونو (Mono)",
+          sampleRateLabel: "نرخ نمونه‌برداری",
+          audioHelperNote: "صدای دقیق بازه انتخاب‌شده (شروع تا پایان) با فرمت بدون افت کیفیت 16-bit PCM WAV و به‌صورت آنی (سریع‌تر از زمان واقعی) استخراج می‌شود.",
+          extractAudioBtn: "استخراج فایل صوتی WAV",
+          imgFormatLabel: "فرمت تصویر",
+          imgQualityLabel: "کیفیت تصویر",
+          frameHelperNote: "فریم دقیق لحظه فعلی ویدیو با رزولوشن اصلی ذخیره می‌شود.",
+          captureFrameBtn: "ذخیره فریم فعلی",
+          downloadBtn: "دانلود",
+          outputTitle: "خروجی آماده دانلود",
+          beforeSizeLabel: "حجم فایل اصلی",
+          afterSizeLabel: "حجم خروجی",
+          downloadOutputBtn: "دانلود فایل خروجی",
+          resetBtn: "پردازش مجدد / فایل جدید",
+          savedPercent: (p) => `${p}% کاهش حجم`,
+          largerPercent: (p) => `${p}% افزایش حجم (فرمت بدون افت)`,
+          errNoVideo: "فایل انتخاب‌شده معتبر نیست یا مرورگر قادر به پخش کدک آن نیست.",
+          errMediaRecorder: "مرورگر شما از MediaRecorder برای ضبط ویدیو پشتیبانی نمی‌کند.",
+          errTrimCanceled: "پردازش توسط کاربر لغو شد.",
+          errAudioDecode: "مرورگر نتوانست کدک صوتی این فایل را رمزگشایی کند (یا فایل بدون صدا است).",
+          msgTrimDone: "برش و فشرده‌سازی ویدیو با موفقیت انجام شد.",
+          msgAudioDone: "استخراج فایل صوتی WAV با موفقیت انجام شد.",
+          msgFrameDone: "فریم فعلی با کیفیت اصلی ذخیره شد.",
+          msgSampleReady: "ویدیوی نمونه ۶ ثانیه‌ای ساخته و بارگذاری شد."
+        },
+        en: {
+          appTitle: "Zero-Upload Media Studio",
+          appSubtitle: "Trim, Compress & Extract Audio — 100% In-Browser",
+          privacyBadge: "100% Local — Zero Upload",
+          themeLight: "Light",
+          themeDark: "Dark",
+          dropTitle: "Drop a video file here or click to browse",
+          dropSubtitle: "All processing happens locally on your device. No files are ever uploaded to any server.",
+          selectFileBtn: "Select Video File",
+          loadSampleBtn: "Load Sample Video",
+          generatingSample: "Generating 6s sample video...",
+          supportedFormats: "Browser-supported formats:",
+          metaFile: "Filename",
+          metaSize: "Original Size",
+          metaDuration: "Duration",
+          metaResolution: "Resolution",
+          changeFileBtn: "Change File",
+          previewTitle: "Preview & Trim Range",
+          play: "Play",
+          pause: "Pause",
+          jumpStart: "Jump Start",
+          jumpEnd: "Jump End",
+          loopRegion: "Loop Region",
+          trimRangeLabel: "Selected Output Range",
+          clipDurationLabel: "Clip Duration:",
+          startTimeLabel: "Start Time (sec)",
+          endTimeLabel: "End Time (sec)",
+          tabTrim: "Trim & Compress",
+          tabAudio: "Extract Audio",
+          tabFrame: "Frame Snapshot",
+          resolutionLabel: "Output Resolution",
+          resOriginal: "Original (Native)",
+          fpsLabel: "Frame Rate (FPS)",
+          bitrateLabel: "Quality / Bitrate",
+          brHigh: "High — 5 Mbps",
+          brMedium: "Medium — 2.5 Mbps",
+          brCompact: "Compact — 1 Mbps",
+          brUltraLow: "Ultra-Low — 500 kbps",
+          formatLabel: "Output Format (Browser Supported)",
+          muteAudioLabel: "Mute / Strip Audio",
+          trimHelperNote: "Video is rendered and encoded in real-time via local Canvas & MediaRecorder. Keep this tab active until finished.",
+          startTrimBtn: "Start Trim & Compress",
+          processingLabel: "Processing...",
+          cancelBtn: "Cancel",
+          channelsLabel: "Audio Channels",
+          stereoOpt: "Stereo (2 ch)",
+          monoOpt: "Mono (1 ch)",
+          sampleRateLabel: "Sample Rate",
+          audioHelperNote: "Extracts the exact trimmed range as an uncompressed, lossless 16-bit PCM WAV file offline (faster than real-time).",
+          extractAudioBtn: "Extract WAV Audio",
+          imgFormatLabel: "Image Format",
+          imgQualityLabel: "Image Quality",
+          frameHelperNote: "Captures the exact current video frame at full native resolution.",
+          captureFrameBtn: "Capture Current Frame",
+          downloadBtn: "Download",
+          outputTitle: "Output Ready",
+          beforeSizeLabel: "Original Size",
+          afterSizeLabel: "Output Size",
+          downloadOutputBtn: "Download Output",
+          resetBtn: "Reset / Load New File",
+          savedPercent: (p) => `${p}% smaller`,
+          largerPercent: (p) => `${p}% larger (lossless)`,
+          errNoVideo: "Invalid video file or codec is not supported by this browser.",
+          errMediaRecorder: "Your browser does not support MediaRecorder for video export.",
+          errTrimCanceled: "Processing was canceled.",
+          errAudioDecode: "Browser could not decode the audio track (or the video has no audio).",
+          msgTrimDone: "Video trimming and compression completed.",
+          msgAudioDone: "Lossless WAV audio extracted successfully.",
+          msgFrameDone: "Frame captured at full native resolution.",
+          msgSampleReady: "6-second sample video generated and loaded."
+        }
+      };
+
+      /* ========================================================================
+         2. APPLICATION STATE
+         ======================================================================== */
+      const state = {
+        lang: "fa",
+        theme: "dark",
+        file: null,
+        fileUrl: null,
+        outputUrl: null,
+        snapshotUrl: null,
+        duration: 0,
+        trimStart: 0,
+        trimEnd: 0,
+        loopRegion: true,
+        isProcessing: false,
+        cancelRequested: false,
+        // Cached Web Audio graph for the single <video> element
+        audioCtx: null,
+        mediaSourceNode: null,
+        monitorGainNode: null,
+        recordDestNode: null
+      };
+
+      /* ========================================================================
+         3. DOM ELEMENTS
+         ======================================================================== */
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        langToggle: $("langToggle"),
+        langToggleLabel: $("langToggleLabel"),
+        themeToggle: $("themeToggle"),
+        themeIcon: $("themeIcon"),
+        themeText: $("themeText"),
+        statusBanner: $("statusBanner"),
+        statusBannerText: $("statusBannerText"),
+        bannerClose: $("bannerClose"),
+        dropzoneSection: $("dropzoneSection"),
+        selectFileBtn: $("selectFileBtn"),
+        loadSampleBtn: $("loadSampleBtn"),
+        fileInput: $("fileInput"),
+        workspace: $("workspace"),
+        metaName: $("metaName"),
+        metaSize: $("metaSize"),
+        metaDuration: $("metaDuration"),
+        metaResolution: $("metaResolution"),
+        changeFileBtn: $("changeFileBtn"),
+        video: $("videoPlayer"),
+        currentTimecode: $("currentTimecode"),
+        playPauseBtn: $("playPauseBtn"),
+        playPauseIcon: $("playPauseIcon"),
+        playPauseText: $("playPauseText"),
+        jumpStartBtn: $("jumpStartBtn"),
+        jumpEndBtn: $("jumpEndBtn"),
+        loopToggleBtn: $("loopToggleBtn"),
+        clipDurationReadout: $("clipDurationReadout"),
+        timelineTrack: $("timelineTrack"),
+        timelineSelection: $("timelineSelection"),
+        timelinePlayhead: $("timelinePlayhead"),
+        handleStart: $("handleStart"),
+        handleEnd: $("handleEnd"),
+        startInput: $("startInput"),
+        endInput: $("endInput"),
+        resSelect: $("resSelect"),
+        fpsSelect: $("fpsSelect"),
+        bitrateSelect: $("bitrateSelect"),
+        formatSelect: $("formatSelect"),
+        muteAudioCheck: $("muteAudioCheck"),
+        startTrimBtn: $("startTrimBtn"),
+        trimProgressBox: $("trimProgressBox"),
+        trimProgressText: $("trimProgressText"),
+        trimProgressFill: $("trimProgressFill"),
+        cancelTrimBtn: $("cancelTrimBtn"),
+        audioChannels: $("audioChannels"),
+        audioSampleRate: $("audioSampleRate"),
+        extractAudioBtn: $("extractAudioBtn"),
+        frameFormat: $("frameFormat"),
+        frameQualityWrap: $("frameQualityWrap"),
+        frameQuality: $("frameQuality"),
+        frameQualityVal: $("frameQualityVal"),
+        captureFrameBtn: $("captureFrameBtn"),
+        snapshotPreviewWrap: $("snapshotPreviewWrap"),
+        snapshotPreviewImg: $("snapshotPreviewImg"),
+        snapshotMeta: $("snapshotMeta"),
+        snapshotDownloadLink: $("snapshotDownloadLink"),
+        outputPanel: $("outputPanel"),
+        outputFileName: $("outputFileName"),
+        outputMediaContainer: $("outputMediaContainer"),
+        compareBefore: $("compareBefore"),
+        compareAfter: $("compareAfter"),
+        savedBadge: $("savedBadge"),
+        downloadOutputBtn: $("downloadOutputBtn"),
+        resetStudioBtn: $("resetStudioBtn")
+      };
+
+      /* ========================================================================
+         4. UTILITIES (Formatting, Banners, Object URLs)
+         ======================================================================== */
+      function t(key) {
+        return I18N[state.lang][key] || key;
+      }
+
+      function formatTimecode(sec) {
+        if (!Number.isFinite(sec) || sec < 0) sec = 0;
+        const mins = Math.floor(sec / 60);
+        const rem = sec % 60;
+        const whole = Math.floor(rem);
+        const ms = Math.floor((rem - whole) * 100);
+        return `${String(mins).padStart(2, "0")}:${String(whole).padStart(2, "0")}.${String(ms).padStart(2, "0")}`;
+      }
+
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes === 0) return "0 B";
+        const k = 1024;
+        const sizes = ["B", "KB", "MB", "GB"];
+        const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length - 1);
+        return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 2)} ${sizes[i]}`;
+      }
+
+      function getBaseName(filename) {
+        if (!filename) return "media";
+        const idx = filename.lastIndexOf(".");
+        return idx > 0 ? filename.slice(0, idx) : filename;
+      }
+
+      function showBanner(message, type = "info") {
+        els.statusBannerText.textContent = message;
+        els.statusBanner.className = `status-banner visible ${type}`;
+      }
+
+      function hideBanner() {
+        els.statusBanner.classList.remove("visible");
+      }
+
+      function applyLanguage() {
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === "fa" ? "rtl" : "ltr";
+        els.langToggleLabel.textContent = state.lang === "fa" ? "EN" : "فا";
+
+        document.querySelectorAll("[data-i18n]").forEach((node) => {
+          const key = node.getAttribute("data-i18n");
+          if (typeof I18N[state.lang][key] === "string") {
+            node.textContent = I18N[state.lang][key];
+          }
+        });
+
+        els.themeText.textContent = state.theme === "dark" ? t("themeLight") : t("themeDark");
+        els.playPauseText.textContent = els.video.paused ? t("play") : t("pause");
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        els.themeIcon.textContent = state.theme === "dark" ? "☀" : "☾";
+        els.themeText.textContent = state.theme === "dark" ? t("themeLight") : t("themeDark");
+      }
+
+      /* ========================================================================
+         5. SUPPORTED MEDIARECORDER MIME TYPE DETECTION
+         ======================================================================== */
+      function populateSupportedFormats() {
+        els.formatSelect.innerHTML = "";
+        if (typeof MediaRecorder === "undefined") {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "Not supported";
+          els.formatSelect.appendChild(opt);
+          return;
+        }
+
+        const candidates = [
+          { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", label: "MP4 (H.264 + AAC)", ext: "mp4" },
+          { mime: "video/mp4", label: "MP4 (Native)", ext: "mp4" },
+          { mime: "video/webm;codecs=vp9,opus", label: "WebM (VP9 + Opus)", ext: "webm" },
+          { mime: "video/webm;codecs=vp8,opus", label: "WebM (VP8 + Opus)", ext: "webm" },
+          { mime: "video/webm", label: "WebM (Default)", ext: "webm" }
+        ];
+
+        const supported = candidates.filter((c) => {
+          try {
+            return MediaRecorder.isTypeSupported(c.mime);
+          } catch {
+            return false;
+          }
+        });
+
+        if (supported.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.dataset.ext = "webm";
+          opt.textContent = "Default Browser Format";
+          els.formatSelect.appendChild(opt);
+        } else {
+          supported.forEach((c) => {
+            const opt = document.createElement("option");
+            opt.value = c.mime;
+            opt.dataset.ext = c.ext;
+            opt.textContent = c.label;
+            els.formatSelect.appendChild(opt);
+          });
+        }
+      }
+
+      /* ========================================================================
+         6. WEB AUDIO GRAPH MANAGEMENT (Safe Single-Attach Cache)
+         ======================================================================== */
+      function ensureAudioGraph() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+
+        if (!state.audioCtx) {
+          state.audioCtx = new AudioCtx();
+          state.mediaSourceNode = state.audioCtx.createMediaElementSource(els.video);
+          state.monitorGainNode = state.audioCtx.createGain();
+          state.recordDestNode = state.audioCtx.createMediaStreamDestination();
+
+          // Route video audio -> speakers (monitor) AND -> record destination
+          state.mediaSourceNode.connect(state.monitorGainNode);
+          state.monitorGainNode.connect(state.audioCtx.destination);
+          state.mediaSourceNode.connect(state.recordDestNode);
+        }
+
+        if (state.audioCtx.state === "suspended") {
+          state.audioCtx.resume().catch(() => {});
+        }
+        return state.audioCtx;
+      }
+
+      /* ========================================================================
+         7. FILE LOADING & SAMPLE VIDEO GENERATOR
+         ======================================================================== */
+      function loadVideoFile(file) {
+        if (!file) return;
+        hideBanner();
+
+        if (state.fileUrl) {
+          URL.revokeObjectURL(state.fileUrl);
+          state.fileUrl = null;
+        }
+        clearOutputPanel();
+        els.snapshotPreviewWrap.classList.remove("active");
+
+        state.file = file;
+        state.fileUrl = URL.createObjectURL(file);
+        els.video.src = state.fileUrl;
+        els.video.load();
+      }
+
+      els.video.addEventListener("loadedmetadata", () => {
+        const dur = els.video.duration;
+        if (!Number.isFinite(dur) || dur <= 0) {
+          showBanner(t("errNoVideo"), "error");
+          return;
+        }
+
+        state.duration = dur;
+        state.trimStart = 0;
+        state.trimEnd = dur;
+
+        els.metaName.textContent = state.file.name;
+        els.metaSize.textContent = formatBytes(state.file.size);
+        els.metaDuration.textContent = formatTimecode(dur);
+        els.metaResolution.textContent = `${els.video.videoWidth} × ${els.video.videoHeight}`;
+
+        els.startInput.max = dur.toFixed(2);
+        els.endInput.max = dur.toFixed(2);
+        updateTrimUI();
+
+        els.dropzoneSection.style.display = "none";
+        els.workspace.classList.add("active");
+      });
+
+      els.video.addEventListener("error", () => {
+        if (state.file) {
+          showBanner(t("errNoVideo"), "error");
+        }
+      });
+
+      async function generateSampleVideo() {
+        if (typeof MediaRecorder === "undefined") {
+          showBanner(t("errMediaRecorder"), "error");
+          return;
+        }
+
+        els.loadSampleBtn.disabled = true;
+        showBanner(t("generatingSample"), "info");
+
+        try {
+          const width = 640;
+          const height = 360;
+          const fps = 30;
+          const durationSec = 6;
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+
+          // Synthesize pleasant studio chime notes via Web Audio
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const aCtx = new AudioCtx();
+          const dest = aCtx.createMediaStreamDestination();
+          const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63];
+          const now = aCtx.currentTime;
+
+          notes.forEach((freq, i) => {
+            const osc = aCtx.createOscillator();
+            const gain = aCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + i);
+            gain.gain.setValueAtTime(0.001, now + i);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + i + 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i + 0.85);
+            osc.connect(gain);
+            gain.connect(dest);
+            osc.start(now + i);
+            osc.stop(now + i + 0.9);
+          });
+
+          const videoStream = canvas.captureStream(fps);
+          const combined = new MediaStream([
+            ...videoStream.getVideoTracks(),
+            ...dest.stream.getAudioTracks()
+          ]);
+
+          const mime = els.formatSelect.value || "";
+          const ext = els.formatSelect.selectedOptions[0]?.dataset.ext || "webm";
+          const recorder = mime
+            ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 1800000 })
+            : new MediaRecorder(combined);
+
+          const chunks = [];
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+          };
+
+          const donePromise = new Promise((resolve) => {
+            recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType || "video/webm" }));
+          });
+
+          recorder.start(100);
+          const startTime = performance.now();
+
+          function drawFrame(ts) {
+            const elapsed = (ts - startTime) / 1000;
+            const p = Math.min(elapsed / durationSec, 1);
+
+            // Matte studio background
+            ctx.fillStyle = "#14161a";
+            ctx.fillRect(0, 0, width, height);
+
+            // Subtle architectural grid
+            ctx.strokeStyle = "#242830";
+            ctx.lineWidth = 1;
+            for (let x = 0; x < width; x += 40) {
+              ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+            }
+            for (let y = 0; y < height; y += 40) {
+              ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+            }
+
+            // Moving burnt-orange progress bar & kinetic circle
+            const cx = 80 + p * (width - 160);
+            const cy = height / 2 + Math.sin(elapsed * 3.2) * 48;
+
+            ctx.fillStyle = "#e86a2c";
+            ctx.beginPath();
+            ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#f2f4f7";
+            ctx.font = "bold 22px system-ui, sans-serif";
+            ctx.fillText("ZERO-UPLOAD MEDIA STUDIO", 36, 54);
+
+            ctx.fillStyle = "#9aa0aa";
+            ctx.font = "600 18px ui-monospace, monospace";
+            ctx.fillText(`SAMPLE CLIP  ${formatTimecode(elapsed)} / 00:06.00`, 36, height - 34);
+
+            // Bottom progress rail
+            ctx.fillStyle = "#2a2d34";
+            ctx.fillRect(36, height - 20, width - 72, 6);
+            ctx.fillStyle = "#e86a2c";
+            ctx.fillRect(36, height - 20, (width - 72) * p, 6);
+
+            if (elapsed < durationSec) {
+              requestAnimationFrame(drawFrame);
+            } else {
+              recorder.stop();
+              aCtx.close().catch(() => {});
+            }
+          }
+
+          requestAnimationFrame(drawFrame);
+          const blob = await donePromise;
+          const sampleFile = new File([blob], `studio_sample.${ext}`, { type: blob.type });
+          loadVideoFile(sampleFile);
+          showBanner(t("msgSampleReady"), "success");
+        } catch (err) {
+          showBanner(`${t("errMediaRecorder")} (${err.message})`, "error");
+        } finally {
+          els.loadSampleBtn.disabled = false;
+        }
+      }
+
+      /* ========================================================================
+         8. TIMELINE & PLAYER CONTROLS
+         ======================================================================== */
+      function updateTrimUI() {
+        if (state.duration <= 0) return;
+
+        const startPct = (state.trimStart / state.duration) * 100;
+        const endPct = (state.trimEnd / state.duration) * 100;
+
+        els.handleStart.style.left = `${startPct}%`;
+        els.handleEnd.style.left = `${endPct}%`;
+        els.timelineSelection.style.left = `${startPct}%`;
+        els.timelineSelection.style.width = `${Math.max(0, endPct - startPct)}%`;
+
+        els.startInput.value = state.trimStart.toFixed(2);
+        els.endInput.value = state.trimEnd.toFixed(2);
+        els.clipDurationReadout.textContent = formatTimecode(Math.max(0, state.trimEnd - state.trimStart));
+      }
+
+      function updatePlayhead() {
+        if (state.duration <= 0) return;
+        const pct = Math.min(100, Math.max(0, (els.video.currentTime / state.duration) * 100));
+        els.timelinePlayhead.style.left = `${pct}%`;
+        els.currentTimecode.textContent = formatTimecode(els.video.currentTime);
+      }
+
+      els.video.addEventListener("timeupdate", () => {
+        updatePlayhead();
+        if (!state.isProcessing && state.loopRegion && !els.video.paused) {
+          if (els.video.currentTime >= state.trimEnd) {
+            els.video.currentTime = state.trimStart;
+          }
+        }
+      });
+
+      els.video.addEventListener("play", () => {
+        els.playPauseIcon.textContent = "❚❚";
+        els.playPauseText.textContent = t("pause");
+      });
+
+      els.video.addEventListener("pause", () => {
+        els.playPauseIcon.textContent = "▶";
+        els.playPauseText.textContent = t("play");
+      });
+
+      els.playPauseBtn.addEventListener("click", () => {
+        if (els.video.paused) {
+          if (els.video.currentTime < state.trimStart || els.video.currentTime >= state.trimEnd) {
+            els.video.currentTime = state.trimStart;
+          }
+          els.video.play().catch(() => {});
+        } else {
+          els.video.pause();
+        }
+      });
+
+      els.jumpStartBtn.addEventListener("click", () => {
+        els.video.currentTime = state.trimStart;
+        updatePlayhead();
+      });
+
+      els.jumpEndBtn.addEventListener("click", () => {
+        els.video.currentTime = Math.max(0, state.trimEnd - 0.05);
+        updatePlayhead();
+      });
+
+      els.loopToggleBtn.addEventListener("click", () => {
+        state.loopRegion = !state.loopRegion;
+        els.loopToggleBtn.classList.toggle("active", state.loopRegion);
+      });
+
+      // Pointer-based scrubbing for Start Handle, End Handle, and Track Seek
+      function initTimelineDrag() {
+        let activeDrag = null; // "start" | "end" | "seek"
+
+        function getTimeFromClientX(clientX) {
+          const rect = els.timelineTrack.getBoundingClientRect();
+          const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+          return ratio * state.duration;
+        }
+
+        function onPointerMove(e) {
+          if (!activeDrag || state.duration <= 0) return;
+          const time = getTimeFromClientX(e.clientX);
+          const minGap = Math.min(0.2, state.duration * 0.05);
+
+          if (activeDrag === "start") {
+            state.trimStart = Math.max(0, Math.min(time, state.trimEnd - minGap));
+            els.video.currentTime = state.trimStart;
+            updateTrimUI();
+            updatePlayhead();
+          } else if (activeDrag === "end") {
+            state.trimEnd = Math.min(state.duration, Math.max(time, state.trimStart + minGap));
+            els.video.currentTime = state.trimEnd;
+            updateTrimUI();
+            updatePlayhead();
+          } else if (activeDrag === "seek") {
+            els.video.currentTime = time;
+            updatePlayhead();
+          }
+        }
+
+        function onPointerUp() {
+          if (!activeDrag) return;
+          els.handleStart.classList.remove("dragging");
+          els.handleEnd.classList.remove("dragging");
+          activeDrag = null;
+          window.removeEventListener("pointermove", onPointerMove);
+          window.removeEventListener("pointerup", onPointerUp);
+        }
+
+        els.handleStart.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          activeDrag = "start";
+          els.handleStart.classList.add("dragging");
+          window.addEventListener("pointermove", onPointerMove);
+          window.addEventListener("pointerup", onPointerUp);
+        });
+
+        els.handleEnd.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          activeDrag = "end";
+          els.handleEnd.classList.add("dragging");
+          window.addEventListener("pointermove", onPointerMove);
+          window.addEventListener("pointerup", onPointerUp);
+        });
+
+        els.timelineTrack.addEventListener("pointerdown", (e) => {
+          activeDrag = "seek";
+          els.video.currentTime = getTimeFromClientX(e.clientX);
+          updatePlayhead();
+          window.addEventListener("pointermove", onPointerMove);
+          window.addEventListener("pointerup", onPointerUp);
+        });
+      }
+
+      // Numeric inputs & fine-tune nudge buttons
+      function setTrimTime(target, val) {
+        const minGap = 0.1;
+        if (target === "start") {
+          state.trimStart = Math.max(0, Math.min(val, state.trimEnd - minGap));
+          els.video.currentTime = state.trimStart;
+        } else {
+          state.trimEnd = Math.min(state.duration, Math.max(val, state.trimStart + minGap));
+          els.video.currentTime = state.trimEnd;
+        }
+        updateTrimUI();
+        updatePlayhead();
+      }
+
+      els.startInput.addEventListener("change", () => {
+        const v = parseFloat(els.startInput.value);
+        if (Number.isFinite(v)) setTrimTime("start", v);
+      });
+
+      els.endInput.addEventListener("change", () => {
+        const v = parseFloat(els.endInput.value);
+        if (Number.isFinite(v)) setTrimTime("end", v);
+      });
+
+      document.querySelectorAll(".nudge-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.target;
+          const delta = parseFloat(btn.dataset.delta);
+          const current = target === "start" ? state.trimStart : state.trimEnd;
+          setTrimTime(target, current + delta);
+        });
+      });
+
+      /* ========================================================================
+         9. TAB 1: TRIM & COMPRESS VIDEO (Offscreen Canvas + MediaRecorder)
+         ======================================================================== */
+      async function runTrimAndCompress() {
+        if (typeof MediaRecorder === "undefined") {
+          showBanner(t("errMediaRecorder"), "error");
+          return;
+        }
+        if (!state.file || state.isProcessing) return;
+
+        hideBanner();
+        state.isProcessing = true;
+        state.cancelRequested = false;
+
+        els.startTrimBtn.disabled = true;
+        els.trimProgressBox.classList.add("active");
+        els.trimProgressFill.style.width = "0%";
+        els.trimProgressText.textContent = "0% • 00:00";
+
+        const wasMuted = els.video.muted;
+        const targetHeight = els.resSelect.value === "original" ? els.video.videoHeight : parseInt(els.resSelect.value, 10);
+        const scale = Math.min(1, targetHeight / els.video.videoHeight);
+        // Ensure even dimensions for H.264/VP9 encoders
+        const outWidth = Math.max(2, Math.round((els.video.videoWidth * scale) / 2) * 2);
+        const outHeight = Math.max(2, Math.round((els.video.videoHeight * scale) / 2) * 2);
+
+        const fps = parseInt(els.fpsSelect.value, 10) || 30;
+        const bitrate = parseInt(els.bitrateSelect.value, 10) || 2500000;
+        const stripAudio = els.muteAudioCheck.checked;
+        const mime = els.formatSelect.value || "";
+        const ext = els.formatSelect.selectedOptions[0]?.dataset.ext || "webm";
+
+        const canvas = document.createElement("canvas");
+        canvas.width = outWidth;
+        canvas.height = outHeight;
+        const ctx = canvas.getContext("2d", { alpha: false });
+
+        let recorder = null;
+        let rafId = null;
+
+        try {
+          els.video.pause();
+
+          // Seek to exact trimStart and wait for seeked event
+          await new Promise((resolve) => {
+            const onSeeked = () => {
+              els.video.removeEventListener("seeked", onSeeked);
+              resolve();
+            };
+            els.video.addEventListener("seeked", onSeeked);
+            els.video.currentTime = state.trimStart;
+          });
+
+          const videoStream = canvas.captureStream(fps);
+          const tracks = [...videoStream.getVideoTracks()];
+
+          if (!stripAudio) {
+            const audioCtx = ensureAudioGraph();
+            if (audioCtx && state.recordDestNode) {
+              // Mute speakers during export so user doesn't hear playback echo,
+              // while recordDestNode still receives full audio signal
+              state.monitorGainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+              els.video.muted = false;
+              const audioTracks = state.recordDestNode.stream.getAudioTracks();
+              if (audioTracks.length > 0) tracks.push(audioTracks[0]);
+            }
+          } else {
+            els.video.muted = true;
+          }
+
+          const combinedStream = new MediaStream(tracks);
+          const recOpts = { videoBitsPerSecond: bitrate };
+          if (mime) recOpts.mimeType = mime;
+
+          recorder = new MediaRecorder(combinedStream, recOpts);
+          const chunks = [];
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+          };
+
+          const recordingDone = new Promise((resolve) => {
+            recorder.onstop = () => {
+              const outBlob = new Blob(chunks, { type: recorder.mimeType || mime || "video/webm" });
+              resolve(outBlob);
+            };
+          });
+
+          const clipDuration = Math.max(0.1, state.trimEnd - state.trimStart);
+          const wallStart = performance.now();
+
+          recorder.start(150);
+          await els.video.play();
+
+          await new Promise((resolve) => {
+            function step() {
+              if (state.cancelRequested) {
+                resolve();
+                return;
+              }
+              ctx.drawImage(els.video, 0, 0, outWidth, outHeight);
+
+              const currentPos = els.video.currentTime - state.trimStart;
+              const pct = Math.min(100, Math.max(0, (currentPos / clipDuration) * 100));
+              const elapsedSec = Math.floor((performance.now() - wallStart) / 1000);
+              const mm = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
+              const ss = String(elapsedSec % 60).padStart(2, "0");
+
+              els.trimProgressFill.style.width = `${pct.toFixed(1)}%`;
+              els.trimProgressText.textContent = `${Math.round(pct)}% • ${mm}:${ss}`;
+
+              if (els.video.currentTime >= state.trimEnd || els.video.ended) {
+                resolve();
+                return;
+              }
+              rafId = requestAnimationFrame(step);
+            }
+            rafId = requestAnimationFrame(step);
+          });
+
+          els.video.pause();
+          if (recorder.state !== "inactive") {
+            recorder.stop();
+          }
+
+          const resultBlob = await recordingDone;
+
+          if (state.cancelRequested) {
+            showBanner(t("errTrimCanceled"), "info");
+          } else {
+            const filename = `${getBaseName(state.file.name)}_trimmed.${ext}`;
+            displayOutput(resultBlob, filename, "video");
+            showBanner(t("msgTrimDone"), "success");
+          }
+        } catch (err) {
+          showBanner(`${err.message}`, "error");
+        } finally {
+          if (rafId) cancelAnimationFrame(rafId);
+          els.video.muted = wasMuted;
+          if (state.audioCtx && state.monitorGainNode) {
+            state.monitorGainNode.gain.setValueAtTime(1, state.audioCtx.currentTime);
+          }
+          state.isProcessing = false;
+          els.startTrimBtn.disabled = false;
+          els.trimProgressBox.classList.remove("active");
+        }
+      }
+
+      els.startTrimBtn.addEventListener("click", runTrimAndCompress);
+      els.cancelTrimBtn.addEventListener("click", () => {
+        state.cancelRequested = true;
+      });
+
+      /* ========================================================================
+         10. TAB 2: EXTRACT AUDIO (Lossless 16-bit PCM WAV Encoder)
+         ======================================================================== */
+      function encodeWavBuffer(audioBuffer) {
+        const numChannels = audioBuffer.numberOfChannels;
+        const sampleRate = audioBuffer.sampleRate;
+        const numFrames = audioBuffer.length;
+        const bytesPerSample = 2; // 16-bit PCM
+        const blockAlign = numChannels * bytesPerSample;
+        const dataSize = numFrames * blockAlign;
+        const buffer = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buffer);
+
+        function writeStr(offset, str) {
+          for (let i = 0; i < str.length; i++) {
+            view.setUint8(offset + i, str.charCodeAt(i));
+          }
+        }
+
+        // RIFF WAVE Header
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + dataSize, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true); // PCM chunk size
+        view.setUint16(20, 1, true);  // PCM format
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * blockAlign, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, 16, true); // Bits per sample
+        writeStr(36, "data");
+        view.setUint32(40, dataSize, true);
+
+        // Interleave channels & convert Float32 [-1, 1] -> Int16
+        const channels = [];
+        for (let c = 0; c < numChannels; c++) {
+          channels.push(audioBuffer.getChannelData(c));
+        }
+
+        let offset = 44;
+        for (let i = 0; i < numFrames; i++) {
+          for (let c = 0; c < numChannels; c++) {
+            const sample = Math.max(-1, Math.min(1, channels[c][i]));
+            view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+            offset += 2;
+          }
+        }
+
+        return new Blob([buffer], { type: "audio/wav" });
+      }
+
+      async function extractWavAudio() {
+        if (!state.file || state.isProcessing) return;
+        hideBanner();
+        els.extractAudioBtn.disabled = true;
+
+        try {
+          const arrayBuffer = await state.file.arrayBuffer();
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const decodeCtx = new AudioCtx();
+
+          let decoded;
+          try {
+            decoded = await decodeCtx.decodeAudioData(arrayBuffer);
+          } finally {
+            decodeCtx.close().catch(() => {});
+          }
+
+          const targetChannels = parseInt(els.audioChannels.value, 10) || 2;
+          const targetRate = parseInt(els.audioSampleRate.value, 10) || 44100;
+          const clipDuration = Math.max(0.05, state.trimEnd - state.trimStart);
+
+          // Use OfflineAudioContext for exact trimming, resampling, and channel mixing
+          const offlineCtx = new OfflineAudioContext(
+            targetChannels,
+            Math.ceil(clipDuration * targetRate),
+            targetRate
+          );
+
+          const src = offlineCtx.createBufferSource();
+          src.buffer = decoded;
+          src.connect(offlineCtx.destination);
+          src.start(0, state.trimStart, clipDuration);
+
+          const renderedBuffer = await offlineCtx.startRendering();
+          const wavBlob = encodeWavBuffer(renderedBuffer);
+          const filename = `${getBaseName(state.file.name)}_audio.wav`;
+
+          displayOutput(wavBlob, filename, "audio");
+          showBanner(t("msgAudioDone"), "success");
+        } catch (err) {
+          showBanner(t("errAudioDecode"), "error");
+        } finally {
+          els.extractAudioBtn.disabled = false;
+        }
+      }
+
+      els.extractAudioBtn.addEventListener("click", extractWavAudio);
+
+      /* ========================================================================
+         11. TAB 3: FRAME SNAPSHOT
+         ======================================================================== */
+      els.frameFormat.addEventListener("change", () => {
+        const isPng = els.frameFormat.value === "image/png";
+        els.frameQualityWrap.style.display = isPng ? "none" : "flex";
+      });
+
+      els.frameQuality.addEventListener("input", () => {
+        els.frameQualityVal.textContent = `${els.frameQuality.value}%`;
+      });
+
+      els.captureFrameBtn.addEventListener("click", () => {
+        if (!state.file || els.video.videoWidth === 0) return;
+        hideBanner();
+
+        const canvas = document.createElement("canvas");
+        canvas.width = els.video.videoWidth;
+        canvas.height = els.video.videoHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(els.video, 0, 0, canvas.width, canvas.height);
+
+        const mime = els.frameFormat.value;
+        const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
+        const quality = parseInt(els.frameQuality.value, 10) / 100;
+
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) return;
+            if (state.snapshotUrl) URL.revokeObjectURL(state.snapshotUrl);
+            state.snapshotUrl = URL.createObjectURL(blob);
+
+            const filename = `${getBaseName(state.file.name)}_frame_${Math.floor(els.video.currentTime * 1000)}ms.${ext}`;
+            els.snapshotPreviewImg.src = state.snapshotUrl;
+            els.snapshotMeta.textContent = `${canvas.width}×${canvas.height} • ${formatBytes(blob.size)}`;
+            els.snapshotDownloadLink.href = state.snapshotUrl;
+            els.snapshotDownloadLink.download = filename;
+            els.snapshotPreviewWrap.classList.add("active");
+
+            showBanner(t("msgFrameDone"), "success");
+          },
+          mime,
+          quality
+        );
+      });
+
+      /* ========================================================================
+         12. OUTPUT & COMPARISON PANEL
+         ======================================================================== */
+      function clearOutputPanel() {
+        if (state.outputUrl) {
+          URL.revokeObjectURL(state.outputUrl);
+          state.outputUrl = null;
+        }
+        els.outputMediaContainer.innerHTML = "";
+        els.outputPanel.classList.remove("active");
+      }
+
+      function displayOutput(blob, filename, mediaType) {
+        clearOutputPanel();
+        state.outputUrl = URL.createObjectURL(blob);
+
+        els.outputFileName.textContent = filename;
+        els.compareBefore.textContent = formatBytes(state.file.size);
+        els.compareAfter.textContent = formatBytes(blob.size);
+
+        const diff = state.file.size - blob.size;
+        const pct = state.file.size > 0 ? Math.abs(Math.round((diff / state.file.size) * 100)) : 0;
+
+        if (diff >= 0) {
+          els.savedBadge.className = "saved-badge";
+          els.savedBadge.textContent = I18N[state.lang].savedPercent(pct);
+        } else {
+          els.savedBadge.className = "saved-badge larger";
+          els.savedBadge.textContent = I18N[state.lang].largerPercent(pct);
+        }
+
+        if (mediaType === "video") {
+          const vid = document.createElement("video");
+          vid.src = state.outputUrl;
+          vid.controls = true;
+          vid.playsInline = true;
+          els.outputMediaContainer.appendChild(vid);
+        } else if (mediaType === "audio") {
+          const aud = document.createElement("audio");
+          aud.src = state.outputUrl;
+          aud.controls = true;
+          els.outputMediaContainer.appendChild(aud);
+        }
+
+        els.downloadOutputBtn.href = state.outputUrl;
+        els.downloadOutputBtn.download = filename;
+        els.outputPanel.classList.add("active");
+        els.outputPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      /* ========================================================================
+         13. EVENT WIRING (Tabs, Dropzone, Theme, Language, Reset)
+         ======================================================================== */
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+            b.setAttribute("aria-selected", b === btn ? "true" : "false");
+          });
+          document.querySelectorAll(".tab-pane").forEach((pane) => {
+            pane.classList.toggle("active", pane.id === `tab-${target}`);
+          });
+        });
+      });
+
+      els.selectFileBtn.addEventListener("click", () => els.fileInput.click());
+      els.changeFileBtn.addEventListener("click", () => els.fileInput.click());
+      els.loadSampleBtn.addEventListener("click", generateSampleVideo);
+
+      els.fileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          loadVideoFile(e.target.files[0]);
+          e.target.value = "";
+        }
+      });
+
+      // Drag & drop support
+      ["dragenter", "dragover"].forEach((ev) => {
+        els.dropzoneSection.addEventListener(ev, (e) => {
+          e.preventDefault();
+          els.dropzoneSection.classList.add("drag-over");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((ev) => {
+        els.dropzoneSection.addEventListener(ev, (e) => {
+          e.preventDefault();
+          els.dropzoneSection.classList.remove("drag-over");
+        });
+      });
+
+      els.dropzoneSection.addEventListener("drop", (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file) loadVideoFile(file);
+      });
+
+      els.resetStudioBtn.addEventListener("click", () => {
+        els.video.pause();
+        clearOutputPanel();
+        if (state.fileUrl) {
+          URL.revokeObjectURL(state.fileUrl);
+          state.fileUrl = null;
+        }
+        state.file = null;
+        els.workspace.classList.remove("active");
+        els.dropzoneSection.style.display = "flex";
+        hideBanner();
+      });
+
+      els.langToggle.addEventListener("click", () => {
+        state.lang = state.lang === "fa" ? "en" : "fa";
+        applyLanguage();
+      });
+
+      els.themeToggle.addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        applyTheme();
+      });
+
+      els.bannerClose.addEventListener("click", hideBanner);
+
+      // Initialize
+      populateSupportedFormats();
+      initTimelineDrag();
+      applyTheme();
+      applyLanguage();
+    })();
+  </script>
+</body>
+</html>
